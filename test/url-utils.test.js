@@ -16,6 +16,10 @@ test('resolveAddress converts search text and hostnames', () => {
   assert.equal(resolveAddress('example.com:8080'), 'https://example.com:8080');
   assert.equal(resolveAddress('localhost:3000'), 'http://localhost:3000');
   assert.equal(resolveAddress('[::1]:5173'), 'http://[::1]:5173');
+  assert.equal(resolveAddress('fcm.googleapis.com:443'), 'https://fcm.googleapis.com:443');
+  assert.equal(resolveAddress('fdroid.org:443'), 'https://fdroid.org:443');
+  assert.equal(resolveAddress('[fc00::1]:8080'), 'http://[fc00::1]:8080');
+  assert.equal(resolveAddress('[fe80::1]:8080'), 'http://[fe80::1]:8080');
   assert.equal(
     resolveAddress('browser automation'),
     'https://www.google.com/search?q=browser%20automation'
@@ -53,5 +57,14 @@ test('private network detection covers common local ranges', () => {
   assert.equal(isPrivateNetworkUrl('https://[::ffff:127.0.0.1]'), true);
   assert.equal(isPrivateNetworkUrl('https://100.64.0.1'), true);
   assert.equal(isPrivateNetworkUrl('https://[::]'), true);
+  assert.equal(isPrivateNetworkUrl('https://[fc00::1]'), true);
+  assert.equal(isPrivateNetworkUrl('https://[fd12:3456::1]'), true);
+  assert.equal(isPrivateNetworkUrl('https://[fe80::1]'), true);
+  assert.equal(isPrivateNetworkUrl('https://[feb0::1]'), true);
   assert.equal(isPrivateNetworkUrl('https://example.com'), false);
+  // Public DNS names that start with the same letters as the IPv6 ULA
+  // (fc00::/7) and link-local (fe80::/10) prefixes are not private.
+  assert.equal(isPrivateNetworkUrl('https://fcm.googleapis.com'), false);
+  assert.equal(isPrivateNetworkUrl('https://fdroid.org'), false);
+  assert.equal(isPrivateNetworkUrl('https://feathericons.com'), false);
 });
