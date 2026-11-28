@@ -156,7 +156,11 @@ function isPrivateNetworkHost(hostname) {
     }
   }
 
-  if (/^(fc|fd|fe8|fe9|fea|feb)/i.test(host)) {
+  // Only IPv6 literals contain ':', so only apply the ULA (fc00::/7) and
+  // link-local (fe80::/10) prefix test to them. A DNS name such as
+  // fcm.googleapis.com or fdroid.org starts with the same letters but is
+  // a public host, not a private address.
+  if (host.includes(':') && /^(fc|fd|fe8|fe9|fea|feb)/i.test(host)) {
     return true;
   }
 
